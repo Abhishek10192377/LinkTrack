@@ -13,14 +13,11 @@ permissions:
   packages: write
 
 jobs:
+  # CI: Build and push Docker image to GHCR
   build:
+    name: Build and Push Docker Image
     runs-on: ubuntu-latest
 
-deploy: 
-    name: Deploy on Windows Docker
-    needs: build
-    runs-on: [self-hosted, Windows, X64]
-    
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
@@ -39,3 +36,29 @@ deploy:
           file: ./dockerfile
           push: true
           tags: ghcr.io/abhishek10192377/linktrack:latest
+
+  # CD: Deploy image on your Windows PC
+  deploy:
+    name: Deploy on Windows Docker
+    needs: build
+    runs-on: [self-hosted, Windows, X64]
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Login to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Pull Latest Docker Image
+        run: docker compose pull
+
+      - name: Deploy Application
+        run: docker compose up -d --remove-orphans
+
+      - name: Verify Deployment
+        run: docker compose ps
