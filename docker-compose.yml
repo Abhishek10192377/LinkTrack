@@ -1,5 +1,8 @@
 services:
  linktrack:
+   image: ghcr.io/abhishek10192377/linktrack:latest
+   container_name: linktrack
    build : .
    ports : 
       - "3000:3000"
+   restart: unless-stopped
