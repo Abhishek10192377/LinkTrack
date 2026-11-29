@@ -16,6 +16,11 @@ jobs:
   build:
     runs-on: ubuntu-latest
 
+deploy: 
+    name: Deploy on Windows Docker
+    needs: build
+    runs-on: [self-hosted, Windows, X64]
+    
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
